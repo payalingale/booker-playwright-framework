@@ -6,7 +6,7 @@ def test_rooms_endpoint_returns_rooms(api_context):
     """GET /api/room returns 200 and a non-empty list of rooms, each with an id and name."""
     response = api_context.get("/api/room")
     body = response.json()
-    assert response.status == 201, (
+    assert response.status == 200, (
         f"Expected 200, got {response.status}: {response.text()}"
     )
 
