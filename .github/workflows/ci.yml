@@ -1,27 +1,49 @@
-name: CI
+name: CI                                   # the name shown in the Actions tab
 
-on:
+on:                                        # WHEN the pipeline runs
   push:
-    branches: [main]
-  pull_request:
+    branches: [main]                       # every push to main
+  pull_request:                            # every pull request (used for today's proof)
 
-jobs:
-  lint:
+jobs:                                      # the work: each job runs on its own fresh machine
+
+  lint:                                    # JOB 1: cheapest check first
+    runs-on: ubuntu-24.04                  # pinned machine image (the "latest" lesson from v1)
+    steps:
+      - uses: actions/checkout@v4          # download your repo onto the machine
+      - uses: actions/setup-python@v5      # install Python
+        with:
+          python-version: "3.12"
+          cache: pip                       # reuse downloaded packages between runs (faster)
+      - run: pip install ruff==0.17.6      # pinned, so the rules never change by surprise
+      - run: ruff check .                  # fail here if the code has obvious problems
+
+  unit-tests:                              # JOB 2: pure Python tests, no app needed
+    needs: lint                            # wait for lint; skip if lint failed
     runs-on: ubuntu-24.04
+    timeout-minutes: 10                    # a hung job can't run forever
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install ruff==0.17.6
-      - run: ruff check .
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/unit -v       # ONLY the unit tests
+      - name: Upload unit logs
+        if: always()                       # upload even if the tests failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-logs                  # unique name: two jobs can't share one
+          path: logs/
+          if-no-files-found: warn
 
-  tests:
-    needs: lint            # only starts if lint passed
+  api-tests:                               # JOB 3: needs the demo app (your old "tests" job)
+    needs: lint                            # also waits only for lint, so it runs
+                                           #   IN PARALLEL with unit-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
+    env:                                   # secrets, only for the job that needs them
       RBP_ADMIN_USER: ${{ secrets.RBP_ADMIN_USER }}
       RBP_ADMIN_PASSWORD: ${{ secrets.RBP_ADMIN_PASSWORD }}
     steps:
@@ -31,11 +53,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python -m pytest -v
-      - name: Upload logs
-        if: always()       # run even when tests fail
+      - run: python -m pytest tests/api -v        # ONLY the API tests
+      - name: Upload API logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-logs
+          name: api-logs
           path: logs/
           if-no-files-found: warn
+  
