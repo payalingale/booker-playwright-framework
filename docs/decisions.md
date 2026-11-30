@@ -10,10 +10,11 @@ Problem : pytest collected tests/api first (alphabetical order). The first API t
 
 ### Options considered
 
-Option How With the app down Trade-off
-A. Keep pytest.exit as now One clean message; nothing else runs in a full run. pytest tests/unit alone still works Simple, but a full run gives no unit results
-B. Fail only the API tests Replace pytest.exit with pytest.fail(...) in the fixture Every API test shows ERROR with your message; unit tests still run and pass You get N errors repeating one message, but the session finishes and other results stay visible
-C. Separate CI jobs A unit job (no app needed) and an api job (needs the demo) The unit job is green, and the API job fails clearly The cleanest signal; one more job in ci.yml
+| Option                 | How                                                   | With the app down                                  | Trade-off                                   |
+| ---------------------- | ----------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| A. Keep `pytest.exit`  | No change                                             | One clean message; nothing else runs in a full run | Simple, but no unit results from a full run |
+| B. Fail only API tests | `pytest.fail` instead of `pytest.exit` in the fixture | API tests show ERROR; unit tests still run         | Same error repeated per API test            |
+| C. Separate CI jobs    | One job for unit tests, one for API tests             | Unit job green, API job red                        | Clearest signal; one more job in `ci.yml`   |
 
 ### Decision
 
