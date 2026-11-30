@@ -4,7 +4,7 @@ import logging
 import pytest
 from playwright.sync_api import Error as playwrightError
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 @pytest.fixture

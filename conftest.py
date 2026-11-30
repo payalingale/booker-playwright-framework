@@ -1,10 +1,7 @@
-import logging
 
 import pytest
 
 from config.settings import ENVIRONMENTS
-
-logger = logging.getLogger(__name__)
 
 
 def pytest_addoption(parser):
