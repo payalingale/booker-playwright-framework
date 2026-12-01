@@ -18,7 +18,7 @@ Problem : pytest collected tests/api first (alphabetical order). The first API t
 
 ### Decision
 
-We choose Option C Which will not impact unit test cases execution and pipeline will not fail
+Option C: separate unit and API jobs, so a dead demo turns only the API job red, and we can see it's the environment, not the code.
 
 ### Why
 
@@ -29,3 +29,5 @@ If we run app-health-check all the time if the app is down and we just need to c
 C changes CI only. Locally, a full python -m pytest --env local with the app down will still stop before the unit tests (pytest.exit). That's acceptable if you're clear on it. Locally, run the folders separately when the app is down: python -m pytest tests/unit.
 
 ### Evidence
+
+"PR #1, run #8: unit-tests passed, api-tests failed on the health check."
