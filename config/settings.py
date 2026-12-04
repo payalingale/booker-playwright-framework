@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 ENVIRONMENTS = {
-    "demo": "https://automationintesting.online",
+    "demo": "https://automationintesting.invalid",
     "local": "http://localhost:3003",
 }
 
